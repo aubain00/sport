@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#01295F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entraînement">
+<title>Aubin — Entraînement & nutrition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2301295F'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23FFD29D'/%3E%3Ctext x='32' y='42' font-family='serif' font-size='28' text-anchor='middle' fill='%23FFD29D'%3EAC%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Pinyon+Script&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#01295F;--creme:#FFD29D;--sapin:#0E4B3A;--cram:#A41623;--orange:#F85E00;--ivoire:#FFF3E0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--nuit);color:var(--creme);font:16px/1.45 'DM Sans',system-ui,sans-serif;padding:0 0 calc(86px + env(safe-area-inset-bottom))}
+header,main{max-width:760px;margin:auto;padding:16px}
+header{padding-top:calc(16px + env(safe-area-inset-top));text-align:center}
+.wm1{font:44px/1 'Pinyon Script',cursive}.wm2{font:700 12px 'Syne',sans-serif;letter-spacing:.45em;text-transform:uppercase}
+h2{font:400 30px 'Instrument Serif',serif;margin:8px 0 10px}
+h3{font:700 16px 'Syne',sans-serif;margin-bottom:6px}
+.card{background:var(--ivoire);color:var(--nuit);border-radius:16px;padding:14px;margin:0 0 12px}
+.card.sap{background:var(--sapin);color:var(--creme)}
+.card.cr{background:var(--cram);color:var(--creme)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.grid .card{margin:0;display:flex;flex-direction:column;gap:8px}
+button,.btn{font:700 14px 'DM Sans',sans-serif;border:2px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:9px 14px;cursor:pointer;min-height:42px}
+button.p{background:var(--cram);border-color:var(--cram);color:var(--creme)}
+button.o{background:var(--orange);border-color:var(--orange);color:var(--nuit);font-size:16px}
+button.on{background:var(--creme);border-color:var(--creme);color:var(--nuit)}
+.card button.on{background:var(--nuit);border-color:var(--nuit);color:var(--creme)}
+.set button{padding:8px 11px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input,textarea,select{font:16px 'DM Sans',sans-serif;padding:9px;border:1.5px solid var(--nuit);border-radius:10px;background:#fff;color:var(--nuit);width:100%}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--cram)}
+input.num{width:64px}
+label.ex{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #01295f22}
+small{opacity:.8}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--sapin);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;flex:1;max-width:140px;font-size:12px;padding:8px 2px;border-radius:12px}
+.chrono{font:800 46px 'Syne',sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.rest{position:sticky;top:8px;z-index:4;text-align:center;border:3px solid var(--orange)}
+.done{background:#0e4b3a22;border-radius:10px}
+.set{display:flex;gap:6px;align-items:center;padding:6px;flex-wrap:wrap}
+.bar{height:14px;background:#01295f22;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sapin)}
+.chart{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:10px}.chart div{flex:1;text-align:center;font-size:11px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.chart i{display:block;background:var(--nuit);border-radius:6px 6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #01295f22;text-align:right}td:first-child,th:first-child{text-align:left}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+[hidden]{display:none}
+select{width:auto;max-width:100%;min-height:40px}
+.handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border:0;font-size:22px;min-width:42px;padding:4px 8px}
+.dragging{opacity:.6;outline:3px dashed var(--orange)}
+dialog{border:0;border-radius:16px;padding:18px;background:var(--ivoire);color:var(--nuit);width:min(92vw,360px);margin:auto}
+dialog::backdrop{background:#000a}
+.warn{color:var(--cram);font-weight:700}
+.days{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<header><div class="wm1">Aubin</div><div class="wm2">Constanceau</div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"><p id="dmsg"></p><input id="din" style="margin-top:10px"><div class="row" style="margin-top:14px;justify-content:flex-end"><button id="dno">Annuler</button><button id="dok" class="p">OK</button></div></dialog>
+<script>
+/* ---------- Bibliothèque ---------- */
+// [nom, catégorie, groupes, type(r=reps,t=secondes,d=mètres), séries, valeur, repos s, conseil, genou(1=à éviter en mode protégé)]
+const EX=[
+['Développé couché haltères','muscu','haut push','r',4,8,120,'Omoplates serrées, descente contrôlée en 2 s.'],
+['Développé militaire haltères assis','muscu','haut push','r',4,8,120,'Gainé, ne pas cambrer.'],
+['Développé incliné haltères','muscu','haut push','r',3,10,90,'Banc à 30°.'],
+['Dips','muscu','haut push','r',4,8,120,'Épaules basses, amplitude sans douleur.'],
+['Pompes','muscu','haut push','r',3,15,60,'Corps aligné.'],
+['Pompes en pike','muscu','haut push','r',3,10,90,'Hanches hautes, tête vers l’avant.'],
+['Élévations latérales','muscu','haut push','r',3,15,60,'Léger et propre.'],
+['Extension triceps poulie','muscu','haut push','r',3,12,60,'Coudes fixes.'],
+['Tractions pronation','muscu','haut pull','r',4,6,150,'Départ bras tendus, épaules engagées.'],
+['Tractions supination','muscu','haut pull','r',3,8,120,'Menton au-dessus de la barre.'],
+['Rowing haltère un bras','muscu','haut pull','r',4,10,90,'Tirer le coude vers la hanche.'],
+['Tirage horizontal poulie','muscu','haut pull','r',3,10,90,'Poitrine haute.'],
+['Face pull','muscu','haut pull prévention','r',3,15,60,'Rotation externe en fin de mouvement.'],
+['Curl haltères','muscu','haut pull','r',3,12,60,'Sans élan.'],
+['Curl marteau','muscu','haut pull','r',3,10,60,'Prise neutre, avant-bras pour les sangles.'],
+['Scapular pull-ups','muscu','haut pull prévention','r',3,10,60,'Bras tendus, seules les omoplates bougent.'],
+['Rotation externe élastique','muscu','haut prévention','r',3,15,45,'Coude collé au corps.'],
+['Y-T-W allongé','muscu','haut prévention','r',3,8,45,'Très léger, lent.'],
+['Squat barre','muscu','bas','r',4,6,150,'Dos neutre, genoux dans l’axe.',1],
+['Fentes marchées','muscu','bas','r',3,10,90,'Grand pas, buste droit.',1],
+['Squat bulgare','muscu','bas','r',3,8,90,'Par jambe.',1],
+['Presse à cuisses','muscu','bas','r',4,10,120,'Ne pas verrouiller les genoux.',1],
+['Box jumps','muscu','bas','r',4,5,90,'Réception douce.',1],
+['Hip thrust','muscu','bas','r',4,10,90,'Menton rentré, serrer les fessiers en haut.'],
+['Soulevé de terre roumain','muscu','bas pull','r',4,8,120,'Genoux à peine fléchis, hanches en arrière.'],
+['Pont fessier une jambe','muscu','bas','r',3,10,60,'Bassin stable.'],
+['Leg curl (amplitude confortable)','muscu','bas','r',3,12,75,'Arrêter avant toute gêne.'],
+['Abduction hanche élastique','muscu','bas prévention','r',3,15,45,'Pied légèrement vers l’arrière.'],
+['Mollets debout','muscu','bas','r',4,15,60,'Pause en haut.'],
+['Élévation jambe tendue','muscu','bas prévention','r',3,12,45,'Quadriceps contracté, sans plier le genou.'],
+['Hollow body','muscu','gainage','t',4,30,45,'Bas du dos collé au sol.'],
+['Arch hold (superman)','muscu','gainage','t',3,30,45,'Fessiers et dos engagés.'],
+['Planche','muscu','gainage','t',3,45,45,'Bassin en rétroversion.'],
+['Planche latérale','muscu','gainage','t',3,30,30,'Par côté.'],
+['Relevés de jambes suspendu','muscu','gainage pull','r',3,10,75,'Sans balancer.'],
+['Ab wheel','muscu','gainage','r',3,8,75,'Ne pas cambrer (tapis épais sous les genoux).'],
+['L-sit','muscu','gainage push','t',5,15,60,'Épaules basses.'],
+['Équilibre mur (handstand)','muscu','haut push gainage','t',5,30,75,'Pousser le sol, côtes rentrées.'],
+['Suspension barre (grip)','muscu','haut pull','t',4,30,60,'Épaules actives.'],
+// échauffement
+['Rameur bras seuls / vélo doux','warm','général','t',1,300,0,'Monter doucement en température.'],
+['Cercles d’épaules et de poignets','warm','haut','t',1,90,0,'Amplitude progressive.'],
+['Dislocations élastique','warm','haut','r',2,10,20,'Prise large, sans douleur.'],
+['Pompes scapulaires','warm','haut','r',2,10,20,'Bras tendus.'],
+['Rotations externes légères','warm','haut','r',2,15,20,'Élastique léger.'],
+['Scapular pull-ups doux','warm','haut','r',2,8,30,'Activation avant les sangles.'],
+['Chat-vache + rotations thoraciques','warm','général','t',1,90,0,'Respirer.'],
+['Cercles de hanches et chevilles','warm','bas','t',1,90,0,'Debout, appui au mur.'],
+['Pont fessier activation','warm','bas','r',2,12,20,'Pause 1 s en haut.'],
+['Marche latérale élastique','warm','bas','r',2,10,20,'Élastique au-dessus des genoux, petite flexion.'],
+['Good morning sans charge','warm','bas','r',2,12,20,'Charnière de hanche.'],
+['Dead bug','warm','général','r',2,10,20,'Lent et contrôlé.'],
+['Hollow rocks légers','warm','général','t',2,20,20,'Pré-gainage acro.'],
+// cardio
+['Vélo (endurance)','cardio','cardio','t',1,1800,0,'Zone 2 : tu peux parler. Selle assez haute.'],
+['Vélo intervalles 30/30','cardio','cardio','t',10,30,30,'30 s fort, 30 s facile.'],
+['Elliptique','cardio','cardio','t',1,1200,0,'Faible impact.'],
+['Rameur','cardio','cardio','t',5,240,90,'Flexion de genou importante : prudence.',1],
+['Corde à sauter','cardio','cardio','t',8,60,30,'Petits sauts.',1],
+['Course à pied','cardio','cardio course','t',1,1500,0,'Allure facile.',1],
+['Course fractionnée 30/30','cardio','cardio course','t',10,30,30,'30 s rapide, 30 s trot.',1],
+['Marche rapide','cardio','cardio','t',1,1800,0,'Sans douleur, bonne alternative à la course.'],
+['Battle rope (assis ou debout)','cardio','cardio haut','t',8,20,40,'Épaules basses.'],
+['SkiErg','cardio','cardio haut','t',6,60,60,'Tirer avec le dos.'],
+// natation
+['Échauffement crawl/dos souple','natation','natation','d',1,300,30,'Très facile.'],
+['Crawl continu','natation','natation','d',1,800,60,'Respiration tous les 3 temps.'],
+['Crawl 100 m fractionné','natation','natation','d',8,100,30,'Allure soutenue et régulière.'],
+['Sprint crawl 25 m','natation','natation','d',8,25,30,'À fond.'],
+['Pull-buoy (bras seuls)','natation','natation','d',4,100,30,'Jambes au repos.'],
+['Dos crawlé','natation','natation','d',4,50,20,'Ouvre les épaules.'],
+['Éducatifs crawl (rattrapé)','natation','natation','d',6,50,20,'Technique avant vitesse.'],
+['Battements avec planche','natation','natation','d',4,50,30,'Jambes souples, depuis la hanche.'],
+['Brasse','natation','natation','d',4,50,30,'Le ciseau de brasse contraint le ménisque.',1],
+['Retour au calme','natation','natation','d',1,200,0,'Lent, au choix.']
+].map(a=>({n:a[0],cat:a[1],g:a[2].split(' '),t:a[3],s:a[4],v:a[5],r:a[6],tip:a[7],k:!!a[8]}));
+
+const TPL=[
+['Haut du corps','muscu',['Développé couché haltères','Tractions pronation','Développé militaire haltères assis','Rowing haltère un bras','Dips','Face pull','Hollow body']],
+['Push (poussée)','muscu',['Développé militaire haltères assis','Développé incliné haltères','Dips','Élévations latérales','Extension triceps poulie','L-sit']],
+['Pull (tirage)','muscu',['Tractions pronation','Rowing haltère un bras','Tirage horizontal poulie','Face pull','Curl marteau','Suspension barre (grip)']],
+['Bas du corps (genoux protégés)','muscu',['Hip thrust','Soulevé de terre roumain','Pont fessier une jambe','Leg curl (amplitude confortable)','Abduction hanche élastique','Mollets debout','Élévation jambe tendue']],
+['Bas du corps (classique)','muscu',['Squat barre','Soulevé de terre roumain','Squat bulgare','Hip thrust','Mollets debout'],1],
+['Full body','muscu',['Tractions supination','Développé couché haltères','Soulevé de terre roumain','Hip thrust','Planche']],
+['Gainage acro','muscu',['Hollow body','Arch hold (superman)','Planche latérale','Relevés de jambes suspendu','Équilibre mur (handstand)']],
+['Prévention épaules (sangles)','muscu',['Scapular pull-ups','Rotation externe élastique','Y-T-W allongé','Face pull']],
+['Échauffement haut du corps / sangles','warm',['Rameur bras seuls / vélo doux','Cercles d’épaules et de poignets','Dislocations élastique','Pompes scapulaires','Rotations externes légères','Scapular pull-ups doux']],
+['Échauffement bas du corps','warm',['Rameur bras seuls / vélo doux','Cercles de hanches et chevilles','Pont fessier activation','Marche latérale élastique','Good morning sans charge']],
+['Échauffement acro / général','warm',['Chat-vache + rotations thoraciques','Cercles d’épaules et de poignets','Dead bug','Pont fessier activation','Hollow rocks légers']],
+['Natation endurance (1,3 km)','natation',['Échauffement crawl/dos souple','Crawl continu','Retour au calme']],
+['Natation fractionné (1,5 km)','natation',['Échauffement crawl/dos souple','Crawl 100 m fractionné','Sprint crawl 25 m','Retour au calme']],
+['Natation technique & épaules (1,3 km)','natation',['Échauffement crawl/dos souple','Éducatifs crawl (rattrapé)','Pull-buoy (bras seuls)','Dos crawlé','Retour au calme']],
+['Course à pied : footing 25 min','cardio',['Course à pied','Marche rapide']],
+['Course à pied : fractionné','cardio',['Marche rapide','Course fractionnée 30/30']],
+['Cardio doux 30 min','cardio',['Vélo (endurance)']],
+['Cardio intervalles','cardio',['Vélo intervalles 30/30','Battle rope (assis ou debout)','SkiErg']]
+].map(a=>({n:a[0],cat:a[1],ex:a[2],k:!!a[3]}));
+
+/* ---------- Nutrition : [kcal, protéines, glucides, lipides] pour 100 g ou ml ---------- */
+const ING={
+'Flocons d’avoine':[372,13,60,7],'Lait demi-écrémé (ml)':[46,3.3,4.8,1.6],'Skyr nature':[63,11,4,.2],'Yaourt grec':[97,9,4,5],'Banane':[89,1.1,23,.3],'Fruits rouges surgelés':[45,1,10,.3],'Beurre de cacahuète':[600,25,16,50],'Miel':[304,0,82,0],'Œufs (1 œuf ≈ 55 g)':[143,12.6,.7,9.5],'Pain complet':[250,10,43,3],'Avocat':[160,2,9,15],'Riz (cru)':[355,7,78,.8],'Pâtes (crues)':[355,12,72,1.5],'Quinoa (cru)':[368,14,64,6],'Patate douce':[86,1.6,20,.1],'Pommes de terre':[77,2,17,.1],'Blanc de poulet':[110,23,0,1.5],'Bœuf haché 5 %':[125,21,0,5],'Saumon':[200,20,0,13],'Thon au naturel':[110,25,0,1],'Tofu ferme':[140,15,2,8],'Lentilles corail (sèches)':[340,24,50,1.5],'Pois chiches (cuits)':[140,7,20,2.5],'Huile d’olive':[900,0,0,100],'Légumes variés':[30,2,5,.3],'Coulis de tomate':[35,1.5,6,.3],'Lait de coco':[190,2,3,19],'Amandes':[610,21,9,53],'Parmesan':[400,36,0,28],'Feta':[265,14,4,21],'Tortillas de blé':[300,8,50,7],'Chocolat noir 70 %':[580,8,33,43],'Granola':[450,10,62,18],'Jus d’orange (ml)':[45,.7,10,.2]
+};
+// nom : [ingrédients{quantité}, préparation]
+const REC={
+'Porridge banane-cacahuète':[{'Flocons d’avoine':90,'Lait demi-écrémé (ml)':300,'Banane':120,'Beurre de cacahuète':20,'Miel':10},'Cuire avoine et lait 3 min. Ajouter banane, beurre de cacahuète, miel.'],
+'Tartines œufs-avocat + jus':[{'Pain complet':120,'Œufs (1 œuf ≈ 55 g)':165,'Avocat':70,'Jus d’orange (ml)':250},'Œufs brouillés sur pain grillé, avocat écrasé.'],
+'Bowl skyr granola':[{'Skyr nature':170,'Granola':80,'Fruits rouges surgelés':100,'Banane':120,'Amandes':20,'Miel':15},'Tout assembler dans un bol.'],
+'Pancakes avoine':[{'Flocons d’avoine':90,'Œufs (1 œuf ≈ 55 g)':110,'Banane':120,'Lait demi-écrémé (ml)':100,'Miel':20,'Fruits rouges surgelés':80},'Mixer avoine, œufs, banane et lait. Cuire en petites crêpes.'],
+'Poulet, riz, légumes':[{'Riz (cru)':140,'Blanc de poulet':110,'Légumes variés':250,'Huile d’olive':20},'Poêler poulet et légumes, servir sur le riz.'],
+'Pâtes bolognaise':[{'Pâtes (crues)':130,'Bœuf haché 5 %':110,'Coulis de tomate':150,'Légumes variés':100,'Huile d’olive':10,'Parmesan':20},'Saisir le bœuf, ajouter légumes et coulis, mijoter 15 min.'],
+'Saumon, patate douce, brocoli':[{'Saumon':110,'Patate douce':400,'Légumes variés':250,'Huile d’olive':15,'Pain complet':50},'Au four 25 min à 200 °C.'],
+'Curry de lentilles coco':[{'Lentilles corail (sèches)':90,'Riz (cru)':80,'Lait de coco':100,'Coulis de tomate':150,'Légumes variés':150,'Huile d’olive':5},'Revenir les épices, ajouter lentilles, coco, tomate, eau. 20 min.'],
+'Wraps au thon':[{'Tortillas de blé':150,'Thon au naturel':90,'Yaourt grec':60,'Avocat':60,'Légumes variés':150},'Mélanger thon et yaourt, garnir et rouler.'],
+'Bowl quinoa tofu':[{'Quinoa (cru)':110,'Tofu ferme':140,'Pois chiches (cuits)':100,'Légumes variés':200,'Huile d’olive':20},'Dorer le tofu (sauce soja), assembler.'],
+'Omelette, pommes de terre, salade':[{'Œufs (1 œuf ≈ 55 g)':165,'Pommes de terre':400,'Feta':30,'Légumes variés':150,'Huile d’olive':15,'Pain complet':60},'Pommes de terre sautées, omelette à la feta.'],
+'Riz sauté au bœuf':[{'Riz (cru)':120,'Bœuf haché 5 %':100,'Œufs (1 œuf ≈ 55 g)':55,'Légumes variés':200,'Huile d’olive':15},'Sauter à feu vif avec sauce soja et gingembre.'],
+'Shake de récup':[{'Lait demi-écrémé (ml)':400,'Banane':120,'Flocons d’avoine':40,'Skyr nature':100,'Beurre de cacahuète':15},'Mixer. Idéal après la séance.'],
+'Tartines miel + skyr':[{'Pain complet':90,'Miel':25,'Skyr nature':150,'Amandes':20},'Rapide, 1–2 h avant l’entraînement.'],
+'Yaourt grec, chocolat, fruits':[{'Yaourt grec':200,'Banane':120,'Chocolat noir 70 %':20,'Granola':40},'À emporter en pot.']
+};
+// Jours : petit-déj, déjeuner, collation, dîner
+const WEEK=[
+['Porridge banane-cacahuète','Poulet, riz, légumes','Tartines miel + skyr','Saumon, patate douce, brocoli'],
+['Tartines œufs-avocat + jus','Pâtes bolognaise','Shake de récup','Curry de lentilles coco'],
+['Bowl skyr granola','Wraps au thon','Shake de récup','Riz sauté au bœuf'],
+['Pancakes avoine','Bowl quinoa tofu','Tartines miel + skyr','Pâtes bolognaise'],
+['Porridge banane-cacahuète','Riz sauté au bœuf','Yaourt grec, chocolat, fruits','Omelette, pommes de terre, salade'],
+['Tartines œufs-avocat + jus','Curry de lentilles coco','Shake de récup','Poulet, riz, légumes'],
+['Pancakes avoine','Saumon, patate douce, brocoli','Yaourt grec, chocolat, fruits','Wraps au thon']
+];
+const macros=n=>Object.entries(REC[n][0]).reduce((t,[i,q])=>t.map((x,k)=>x+ING[i][k]*q/100),[0,0,0,0]);
+/* ---------- État ---------- */
+const KEY='aubin-training-v1';
+const DEF={history:[],custom:[],water:{},active:null,draft:[],favs:[],recipes:{},ing:{},menu:null,extra:{},checked:{},shop:[],set:{knee:true,water:3000,weight:65,height:178,age:23,sound:true},weights:[]};
+let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
+let saveFail=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveFail=true}};
+let view=S.active?'live':'home',cat='muscu',nsub='eau',eq={p:30,g:60,l:15},newIng=[],rq='',rest=null,q='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allEx=()=>EX.concat(S.custom);
+const find=n=>allEx().find(e=>e.n===n);
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const unit=t=>t==='r'?'reps':t==='t'?'s':'m';
+const isRun=e=>e.g.includes('course');
+const hidden=e=>S.set.knee&&e.k&&!isRun(e);
+const RESTS=[0,15,30,45,60,75,90,120,150,180,240,300];
+const restSel=(val,attr)=>`<select ${attr} aria-label="temps de repos">${[...new Set(RESTS.concat(+val))].sort((x,y)=>x-y).map(r=>`<option value="${r}" ${r==val?'selected':''}>${r?'repos '+fmt(r):'sans repos'}</option>`).join('')}</select>`;
+function ask(msg,input){return new Promise(res=>{const g=$('#dlg');$('#dmsg').textContent=msg;$('#din').hidden=!input;$('#din').value='';
+  const end=v=>{g.close();res(v)};$('#dok').onclick=()=>end(input?$('#din').value.trim():true);$('#dno').onclick=()=>end(null);g.oncancel=()=>res(null);g.showModal()})}
+const info=msg=>ask(msg);
+const item=e=>({n:e.n,t:e.t,s:e.s,v:e.v,r:e.r});
+const lastKg=n=>{for(const h of S.history){const e=h.ex.find(x=>x.n===n);const set=e&&[...e.sets].reverse().find(s=>s.kg);if(set)return set.kg}return ''};
+
+/* ---------- Son & écran allumé ---------- */
+let ac,lock;
+function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){if(navigator.vibrate)navigator.vibrate([200,100,200]);if(!S.set.sound||!ac)return;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.value=.2;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}
+async function wake(){try{if(S.active&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+
+/* ---------- Actions ---------- */
+function addToDraft(n){const e=find(n);if(e&&!S.draft.some(x=>x.n===n))S.draft.push(item(e))}
+function parseLines(txt){ // "Tractions 4x6", "Vélo 20 min", "Crawl 8x100 m", "Hip thrust 4x10 60kg"
+  txt.split(/\n|;/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    let s=3,v=10,t='r',r=90,kg='',name=l;
+    const w=name.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);if(w){kg=w[1].replace(',','.');name=name.replace(w[0],'')}
+    let m=name.match(/(\d+)\s*[x×]\s*(\d+)\s*(min|sec|s|m)?(?![a-zà-ÿ])/i);
+    if(m){s=+m[1];v=+m[2];name=name.replace(m[0],'')}else if(m=name.match(/(\d+)\s*(min|sec|s|km|m)(?![a-zà-ÿ])/i)){s=1;v=+m[1];name=name.replace(m[0],'');m=[0,0,0,m[2]]}
+    const u=m&&m[3]&&m[3].toLowerCase();
+    if(u==='min'){t='t';v*=60}else if(u==='s'||u==='sec')t='t';else if(u==='m')t='d';else if(u==='km'){t='d';v*=1000}
+    name=name.replace(/\s+/g,' ').trim()||l;
+    const known=allEx().find(e=>e.n.toLowerCase()===name.toLowerCase());
+    if(known){name=known.n;r=known.r;if(!m){s=known.s;v=known.v;t=known.t}}
+    else S.custom.push({n:name,cat,g:['perso'],t,s,v,r,tip:'Exercice perso.',k:false});
+    S.draft.push({n:name,t,s,v,r,kg});
+  });
+}
+function loadTpl(list){S.draft=list.map(x=>typeof x==='string'?item(find(x)):{...x}).filter(x=>!(find(x.n)&&hidden(find(x.n))))}
+async function start(){
+  if(!S.draft.length)return info('Ajoute au moins un exercice.');
+  if(S.active&&!await ask('Une séance est déjà en cours. La remplacer ?'))return;
+  initAudio();
+  S.active={start:Date.now(),paused:0,pauseAt:null,name:$('#sname')?.value.trim()||'Séance du '+new Date().toLocaleDateString('fr-FR'),
+   ex:S.draft.map(d=>({n:d.n,t:d.t,r:d.r,sets:Array.from({length:d.s},()=>({v:d.v,kg:d.kg||lastKg(d.n),done:false}))}))};
+  S.draft=[];view='live';save();wake();render();scrollTo(0,0);
+}
+const elapsed=()=>{const a=S.active;return a?((a.pauseAt||Date.now())-a.start-a.paused)/1000:0};
+async function finish(){
+  const a=S.active,ex=a.ex.map(e=>({n:e.n,t:e.t,r:e.r,sets:e.sets.filter(s=>s.done)})).filter(e=>e.sets.length);
+  if(!await ask(ex.length?'Terminer et enregistrer la séance ?':'Aucune série validée. Terminer sans enregistrer ?'))return;
+  if(S.active!==a)return;
+  if(ex.length){S.history.unshift({id:Date.now(),date:new Date(a.start).toISOString(),name:a.name,dur:Math.round(elapsed()),ex})}
+  S.active=null;rest=null;lock?.release?.();view='hist';save();render();
+}
+const volume=h=>h.ex.reduce((t,e)=>t+e.sets.reduce((a,s)=>a+(e.t==='r'?(+s.kg||0)*s.v:0),0),0);
+const dist=h=>h.ex.reduce((t,e)=>t+(e.t==='d'?e.sets.reduce((a,s)=>a+ +s.v,0):0),0);
+
+/* ---------- Vues ---------- */
+const CATS=[['muscu','Muscu'],['warm','Échauffement'],['natation','Natation'],['cardio','Cardio']];
+function exList(){
+  const l=allEx().filter(e=>e.cat===cat&&!hidden(e)&&(!q||(e.n+' '+e.g.join(' ')).toLowerCase().includes(q.toLowerCase())));
+  return l.map(e=>`<label class="ex"><input type="checkbox" data-pick="${esc(e.n)}" ${S.draft.some(x=>x.n===e.n)?'checked':''}><span><b>${esc(e.n)}</b>${e.k&&S.set.knee?' <small class="warn">⚠ genou</small>':''} <small>${e.s}×${e.v} ${unit(e.t)} · ${esc(e.g.join(', '))}</small><br><small>${esc(e.tip)}</small></span></label>`).join('')||'<p>Aucun résultat. Écris-le ci-dessous.</p>';
+}
+function vHome(){
+  const wk=S.history.filter(h=>Date.now()-new Date(h.date)<7*864e5);
+  const tpls=TPL.filter(t=>t.cat===cat&&!(S.set.knee&&t.k)).concat(S.favs.filter(f=>f.cat===cat));
+  return `<div class="card sap"><div class="row between"><div><h3>7 derniers jours</h3>${wk.length} séance(s) · ${fmt(wk.reduce((a,h)=>a+h.dur,0))}</div>${S.active?'<button class="o" data-go="live">Reprendre</button>':''}</div></div>
+  <div class="row" style="margin-bottom:8px">${CATS.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>
+  ${S.set.knee?'<div class="card cr"><b>Genoux protégés</b> : sauts, squats, fentes, presse, corde, rameur et brasse sont masqués. La course reste visible (⚠) : attends le feu vert du chirurgien. Fais valider le reste (bas du corps surtout) par ton chirurgien ou ton kiné, et arrête en cas de douleur ou de blocage.</div>':''}
+  <h2>Propositions</h2><div class="grid" style="margin-bottom:14px">${tpls.map(t=>`<div class="card"><h3>${esc(t.n)}</h3><small>${t.ex.map(x=>esc(x.n||x)).join(' · ')}</small><div class="row" style="margin-top:auto"><button class="p" data-tpl="${esc(t.n)}">Choisir</button>${t.id?`<button data-delfav="${t.id}">Supprimer</button>`:''}</div></div>`).join('')}</div>
+  <h2>À la carte</h2><div class="card"><input id="q" placeholder="Rechercher (push, pull, bas, gainage…)" value="${esc(q)}"><div id="exlist" style="max-height:320px;overflow:auto;margin-top:8px">${exList()}</div></div>
+  <div class="card"><h3>Ou écris ta séance</h3><textarea id="free" rows="3" placeholder="Une ligne par exercice&#10;Tractions pronation 4x6&#10;Hip thrust 4x10 60kg&#10;Vélo 20 min"></textarea><div class="row" style="margin-top:8px"><button data-act="parse">Ajouter</button></div></div>
+  <div class="card" id="draft"><h3>Ma séance (${S.draft.length})</h3>
+  ${S.draft.length?`<p><small>Glisse ⠿ pour réorganiser.</small></p><div class="row" style="margin:6px 0"><span>Repos pour tous :</span><select data-allrest="1"><option value="">choisir</option>${RESTS.map(r=>`<option value="${r}">${r?fmt(r):'aucun'}</option>`).join('')}</select></div>`:''}
+  <div data-list="draft">
+  ${S.draft.map((d,i)=>`<div class="set" data-i="${i}" style="border-top:1px solid #01295f22"><button class="handle" aria-label="déplacer ${esc(d.n)} (flèches haut et bas)">⠿</button><b style="flex:1 1 calc(100% - 110px)">${esc(d.n)}${find(d.n)?.k&&S.set.knee?' <small class="warn">⚠ genou</small>':''}</b><button data-rm="${i}" aria-label="retirer">✕</button>
+   <input class="num" type="number" min="1" aria-label="séries" data-d="${i}" data-f="s" value="${d.s}">×<input class="num" type="number" min="1" aria-label="${unit(d.t)}" data-d="${i}" data-f="v" value="${d.v}">${unit(d.t)}
+   ${d.t==='r'?`<input class="num" inputmode="decimal" aria-label="charge en kg" placeholder="${lastKg(d.n)||'kg'}" data-d="${i}" data-f="kg" value="${esc(d.kg||'')}">kg`:''}
+   ${restSel(d.r,`data-d="${i}" data-f="r"`)}</div>`).join('')||'<p>Choisis une proposition, coche des exercices ou écris-les. Commence par un échauffement, puis ajoute la séance.</p>'}</div>
+  <input id="sname" placeholder="Nom de la séance (facultatif)" style="margin:10px 0">
+  <div class="row"><button class="o" data-act="start">▶ Lancer</button><button data-act="fav">★ Garder en favori</button><button data-act="clear">Vider</button></div></div>
+  ${S.draft.length?'<div class="row"><small>Astuce : « Choisir » ajoute à la séance en cours de préparation.</small></div>':''}`;
+}
+function vLive(){
+  const a=S.active;if(!a)return '<div class="card"><h3>Aucune séance en cours</h3><button class="p" data-go="home">Préparer une séance</button></div>';
+  return `<div class="card sap"><h3 style="text-align:center">${esc(a.name)}</h3><div class="chrono" id="chrono">${fmt(elapsed())}</div><div class="row" style="justify-content:center"><button data-act="pause">${a.pauseAt?'▶ Reprendre':'⏸ Pause'}</button><button class="o" data-act="finish">Terminer</button><button data-act="abort">Abandonner</button></div></div>
+  <div class="card cr rest" id="rest" ${rest?'':'hidden'}><div id="restlbl">${esc(rest?.label||'')}</div><div class="chrono" id="resttime">${rest?fmt(Math.ceil((rest.left??rest.end-Date.now())/1000)):''}</div><button data-act="plus">+15 s</button> <button data-act="skip">Passer</button></div>
+  ${a.ex.map(e=>`<div class="card"><h3>${esc(e.n)}</h3><small>${find(e.n)?.k&&S.set.knee?'<span class="warn">⚠ genou : arrête à la moindre douleur.</span> ':''}${esc(find(e.n)?.tip||'')}${e.r?` · repos ${fmt(e.r)}`:''}</small>
+  ${e.sets.map((x,j)=>{const id=a.ex.indexOf(e)+','+j;return `<div class="set ${x.done?'done':''}"><span style="width:28px">${j+1}.</span><b style="flex:1">${x.v} ${unit(e.t)}${e.t==='r'&&x.kg?' · '+esc(x.kg)+' kg':''}</b>
+   ${e.t==='t'&&!x.done?`<button data-timer="${id}">⏱ Chrono</button>`:''}
+   <button class="${x.done?'on':'p'}" data-done="${id}">${x.done?'✓ Fait':'Valider'}</button></div>`}).join('')}</div>`).join('')}`;
+}
+let hsub='list',evo='';
+function chart(pts,u){
+  if(!pts.length)return '<p>Pas encore de données.</p>';
+  const v=pts.map(p=>p[1]),min=Math.min(...v),max=Math.max(...v),n=pts.length;
+  const X=i=>n===1?160:20+i*280/(n-1),Y=x=>max===min?70:115-(x-min)/(max-min)*90;
+  const day=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),diff=Math.round((v[n-1]-v[0])*10)/10;
+  return `<p><b>${v[n-1]} ${u}</b>${n>1?` · ${diff>0?'+':''}${diff} ${u} depuis le ${day(pts[0][0])}`:' · une seule mesure'}</p>
+  <svg viewBox="0 0 320 140" width="100%" role="img" aria-label="évolution de ${v[0]} à ${v[n-1]} ${u}"><polyline fill="none" stroke="#0E4B3A" stroke-width="3" points="${pts.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="4" fill="#A41623"><title>${day(p[0])} : ${p[1]} ${u}</title></circle>`).join('')}
+  ${n<9?pts.map((p,i)=>`<text x="${X(i)}" y="${Y(p[1])-9}" font-size="11" text-anchor="middle" fill="#01295F">${p[1]}</text>`).join(''):''}
+  <text x="4" y="136" font-size="11" fill="#01295F">${day(pts[0][0])}</text>${n>1?`<text x="316" y="136" font-size="11" text-anchor="end" fill="#01295F">${day(pts[n-1][0])}</text>`:''}</svg>`;
+}
+function vEvo(){
+  const old=[...S.history].reverse(),names=[...new Set(old.flatMap(h=>h.ex.map(e=>e.n)))].sort((a,b)=>a.localeCompare(b,'fr'));
+  if(!names.includes(evo))evo=names[0]||'';
+  let u='kg';const rows=old.flatMap(h=>{const sets=h.ex.filter(e=>e.n===evo).flatMap(e=>e.sets.map(x=>({...x,t:e.t})));return sets.length?[[h.date,sets]]:[]});
+  const loaded=rows.some(r=>r[1].some(x=>+x.kg>0));
+  if(!loaded&&rows.length)u=unit(rows[0][1][0].t);
+  const best=rows.map(([d,x])=>[d,Math.max(...x.map(y=>loaded?+y.kg||0:+y.v))]);
+  const total=rows.map(([d,x])=>[d,Math.round(x.reduce((a,y)=>a+(loaded?(+y.kg||0)*y.v:+y.v),0))]);
+  const vol=old.filter(h=>volume(h)).map(h=>[h.date,Math.round(volume(h))]),swim=old.filter(h=>dist(h)).map(h=>[h.date,dist(h)]);
+  const card=(t,body)=>`<div class="card"><h3>${t}</h3>${body}</div>`;
+  if(!names.length)return card('Évolution','<p>Termine une première séance pour voir tes courbes.</p>');
+  return card('Par exercice',`<select data-evo="1" aria-label="exercice" style="width:100%;margin-bottom:8px">${names.map(n=>`<option ${n===evo?'selected':''}>${esc(n)}</option>`).join('')}</select>
+   <b>${loaded?'Charge maximale':'Meilleure série'}</b>${chart(best,u)}<b>Total par séance${loaded?' (charge × répétitions)':''}</b>${chart(total,u)}`)
+   +(vol.length?card('Volume soulevé par séance',chart(vol,'kg')):'')+(swim.length?card('Distance de natation',chart(swim,'m')):'')
+   +(S.weights.length?card('Poids du corps',chart(S.weights.map(w=>[w.d.split('/').reverse().join('-'),w.kg]),'kg')):'');
+}
+function vHist(){
+  const tabs=`<div class="row" style="margin-bottom:10px">${[['list','Séances'],['evo','Évolution']].map(([k,n])=>`<button data-hsub="${k}" class="${hsub===k?'on':''}">${n}</button>`).join('')}</div>`;
+  if(hsub==='evo')return tabs+vEvo();
+  const best={};S.history.forEach(h=>h.ex.forEach(e=>e.sets.forEach(s=>{if(+s.kg>(best[e.n]||0))best[e.n]=+s.kg})));
+  return tabs+`<h2>Historique</h2>${Object.keys(best).length?`<details class="card"><summary>Charges maximales</summary><table>${Object.entries(best).map(([n,k])=>`<tr><td>${esc(n)}</td><td>${k} kg</td></tr>`).join('')}</table></details>`:''}
+  ${S.history.map(h=>`<div class="card"><h3>${esc(h.name)}</h3><small>${new Date(h.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} · ${fmt(h.dur)}${volume(h)?` · ${Math.round(volume(h))} kg soulevés`:''}${dist(h)?` · ${dist(h)} m`:''}</small>
+  <details><summary>Détail</summary>${h.ex.map(e=>`<p><b>${esc(e.n)}</b> : ${e.sets.map(s=>`${s.v} ${unit(e.t)}${s.kg?' @ '+esc(s.kg)+' kg':''}`).join(' | ')}</p>`).join('')}</details>
+  <div class="row"><button class="p" data-redo="${h.id}">↻ Refaire</button><button data-delh="${h.id}">Supprimer</button></div></div>`).join('')||'<div class="card">Tes séances terminées apparaîtront ici.</div>'}`;
+}
+/* ---------- Nutrition ---------- */
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],SLOTS=['Petit-déjeuner','Déjeuner','Collation','Dîner'];
+const allIng=()=>({...ING,...S.ing});
+const allRec=()=>({...REC,...S.recipes});
+const menu=()=>S.menu||(S.menu=WEEK.map(d=>d.map(n=>[n])));
+const rmac=n=>{const I=allIng(),r=allRec()[n];return r?Object.entries(r[0]).reduce((t,[i,q])=>t.map((x,k)=>x+(I[i]?.[k]||0)*q/100),[0,0,0,0]):[0,0,0,0]};
+const line=x=>`${Math.round(x[0])} kcal · P ${Math.round(x[1])} g · G ${Math.round(x[2])} g · L ${Math.round(x[3])} g`;
+const iname=k=>esc(k.replace(' (ml)',''));
+const iunit=k=>k.includes('(ml)')?'ml':'g';
+const qty=(k,v)=>v>=1000?(v/1000).toFixed(1)+(iunit(k)==='ml'?' L':' kg'):Math.round(v)+' '+iunit(k);
+function targets(){const s=S.set,bmr=10*s.weight+6.25*s.height-5*s.age+5,train=Math.round(bmr*1.73/50)*50+250,off=train-300,prot=Math.round(s.weight*2.1/5)*5,c=(k,f)=>Math.round((k-prot*4-f*9)/4/5)*5;return{bmr,train,off,prot,f1:95,f2:85,c1:c(train,95),c2:c(off,85)}}
+const EQ=[['p',1,'Protéines',['Blanc de poulet','Bœuf haché 5 %','Saumon','Thon au naturel','Œufs (1 œuf ≈ 55 g)','Skyr nature','Tofu ferme','Lentilles corail (sèches)']],
+ ['g',2,'Glucides',['Riz (cru)','Pâtes (crues)','Quinoa (cru)','Flocons d’avoine','Pain complet','Pommes de terre','Patate douce','Banane']],
+ ['l',3,'Lipides',['Huile d’olive','Amandes','Beurre de cacahuète','Avocat','Chocolat noir 70 %']]];
+
+function vEau(){
+  const t=S.water[dkey()]||0,g=S.set.water,T=targets();
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,S.water[dkey(d)]||0]});
+  const max=Math.max(g,...days.map(d=>d[1])),last=S.weights.slice(-6).reverse();
+  return `<div class="card"><h3>Eau aujourd’hui</h3><div class="chrono">${(t/1000).toFixed(2)} L</div><div class="bar" role="progressbar" aria-valuenow="${t}" aria-valuemax="${g}"><i style="width:${Math.min(100,t/g*100)}%"></i></div>
+  <p style="margin:8px 0">${t>=g?'Objectif atteint.':`Encore ${((g-t)/1000).toFixed(2)} L sur ${g/1000} L.`}</p>
+  <div class="row">${[250,500,750,1000].map(n=>`<button class="p" data-water="${n}">+${n<1000?n+' ml':'1 L'}</button>`).join('')}<button data-water="-250">−250 ml</button><button data-act="wcustom">Autre…</button></div>
+  <div class="chart">${days.map(([d,v])=>`<div>${(v/1000).toFixed(1)}<i style="height:${v/max*75}%"></i>${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div>`).join('')}</div></div>
+  <div class="card"><h3>Objectifs quotidiens</h3><table><tr><th></th><th>Entraînement</th><th>Repos</th></tr>
+  <tr><td>Calories</td><td>${T.train} kcal</td><td>${T.off} kcal</td></tr><tr><td>Protéines</td><td>${T.prot} g</td><td>${T.prot} g</td></tr>
+  <tr><td>Glucides</td><td>${T.c1} g</td><td>${T.c2} g</td></tr><tr><td>Lipides</td><td>${T.f1} g</td><td>${T.f2} g</td></tr><tr><td>Eau</td><td>${g/1000} L +</td><td>${g/1000} L</td></tr></table>
+  <p style="margin-top:8px"><small>Métabolisme ≈ ${Math.round(T.bmr)} kcal × 1,73 d’activité + 250 de surplus. Estimation, pas un avis médical ou diététique. Jour chaud ou longue répétition : environ 500 ml d’eau en plus par heure.</small></p>
+  <p style="margin-top:8px">Répartition : petit-déjeuner 25 %, déjeuner 30 %, collation 15–20 %, dîner 30 %.</p></div>
+  <div class="card"><h3>Équivalences</h3><p><small>Chaque ligne apporte à elle seule la quantité choisie du nutriment.</small></p>
+  ${EQ.map(([key,k,label,list])=>`<div class="row" style="margin-top:10px"><b>${label}</b> pour <input class="num" type="number" min="1" data-eq="${key}" value="${eq[key]}"> g</div><table>${list.map(n=>`<tr><td>${iname(n)}</td><td>${Math.round(eq[key]/ING[n][k]*100)} ${iunit(n)}</td></tr>`).join('')}</table>`).join('')}
+  <p style="margin-top:8px"><small>Poids cru ou sec. Une fois cuits : riz ≈ ×2,7, pâtes ≈ ×2,3, quinoa ≈ ×2,8.</small></p></div>
+  <div class="card"><h3>Ajuster avec la balance</h3><p>Vise +0,15 à 0,3 kg par semaine. Rien après 2–3 semaines : +150 kcal. Trop vite : −150 kcal.</p>
+  <div class="row" style="margin-top:8px"><input class="num" id="kg" inputmode="decimal" placeholder="kg"><button class="p" data-act="weigh">Noter</button></div>${last.map(w=>`<div>${esc(w.d)} : <b>${w.kg} kg</b></div>`).join('')}</div>`;
+}
+const opt=(list,label)=>list.map((n,i)=>`<option value="${i}">${label?n:i}</option>`).join('');
+function recList(){
+  return Object.keys(allRec()).filter(n=>n.toLowerCase().includes(rq.toLowerCase())).map(n=>{const r=allRec()[n],e=esc(n),x=S.extra[n]||0;
+  return `<div class="card" data-rec="${e}"><h3>${e}</h3><small>${line(rmac(n))}</small>${Object.keys(r[0]).some(k=>!allIng()[k]?.some(x=>x))?'<small class="warn"> · total incomplet : un aliment n’a pas de valeurs</small>':''}
+  <details><summary>Recette (1 portion)</summary><table>${Object.entries(r[0]).map(([k,v])=>`<tr><td>${iname(k)}</td><td>${v} ${iunit(k)}</td></tr>`).join('')}</table><p style="margin-top:8px">${esc(r[1])}</p></details>
+  <div class="row" style="margin-top:8px"><select class="rd" aria-label="jour">${opt(DAYS,1)}</select><select class="rs" aria-label="repas">${opt(SLOTS,1)}</select><button class="p" data-tomenu="${e}">+ Menu</button></div>
+  <div class="row" style="margin-top:8px"><button data-extra="${e}">+ Courses</button>${x?`<span>${x} portion(s) ajoutée(s)</span><button data-unextra="${e}">Retirer</button>`:''}${S.recipes[n]?`<button data-delrec="${e}">Supprimer</button>`:''}</div></div>`}).join('')||'<div class="card">Aucune recette trouvée.</div>';
+}
+const ingOpts=l=>l.sort((a,b)=>a.localeCompare(b,'fr')).map(k=>`<option value="${esc(k)}">${iname(k)} (${iunit(k)})</option>`).join('');
+function vRec(){
+  return `<div class="card"><h3>Ajouter une recette</h3><input id="rn" placeholder="Nom de la recette">
+  <div class="row" style="margin-top:8px"><select id="isel" aria-label="aliment" style="flex:1 1 100%"><option value="">Choisir un aliment…</option>${Object.keys(S.ing).length?`<optgroup label="Mes aliments">${ingOpts(Object.keys(S.ing))}</optgroup>`:''}<optgroup label="Aliments de base">${ingOpts(Object.keys(ING))}</optgroup><option value="__new">+ Autre aliment (absent de la liste)</option></select><input class="num" id="iq" type="number" min="1" placeholder="Qté"></div>
+  <div id="newfood" hidden style="margin-top:8px"><div class="row"><input id="in" placeholder="Nom de l’aliment" style="flex:1;min-width:150px"><select id="iu" aria-label="unité"><option>g</option><option>ml</option></select></div>
+  <p><small>Valeurs pour 100 g ou ml (facultatif, voir l’étiquette)</small></p><div class="row">${[['mk','kcal'],['mp','Prot.'],['mg','Gluc.'],['ml','Lip.']].map(([i,n])=>`<input class="num" id="${i}" type="number" min="0" placeholder="${n}">`).join('')}</div><div class="row" style="margin-top:8px"><button data-act="savefood">Enregistrer dans mes aliments</button></div></div>
+  <div class="row" style="margin:8px 0"><button data-act="adding">+ Ajouter l’aliment</button></div>
+  <div id="ni">${niHtml()}</div><textarea id="rp" rows="2" placeholder="Préparation (facultatif)" style="margin-top:8px"></textarea>
+  <label class="ex"><input type="checkbox" id="rc" checked><span>Ajouter les aliments à ma liste de courses</span></label>
+  <button class="o" data-act="saverec">Enregistrer la recette</button></div>
+  <details class="card" id="myfoods"><summary>Mes aliments (${Object.keys(S.ing).length})</summary>${Object.entries(S.ing).map(([k,v])=>`<div class="ex row"><span style="flex:1"><b>${iname(k)}</b><br><small>pour 100 ${iunit(k)} : ${line(v)}</small></span><button data-delfood="${esc(k)}" aria-label="supprimer ${iname(k)}">✕</button></div>`).join('')||'<p>Les aliments que tu ajoutes avec « Autre aliment » apparaîtront ici.</p>'}</details>
+  <input id="rq" placeholder="Rechercher une recette" value="${esc(rq)}" style="margin-bottom:10px"><div id="rlist">${recList()}</div>`;
+}
+const niHtml=()=>newIng.map((x,i)=>`<div class="row between"><span>${iname(x[0])} : ${x[1]} ${iunit(x[0])}</span><button data-delni="${i}" aria-label="retirer">✕</button></div>`).join('');
+function vMenu(){
+  const R=allRec(),T=targets(),names=Object.keys(R);
+  return `<div class="row" style="margin-bottom:10px"><button data-act="preset">Menu proposé</button><button data-act="emptymenu">Vider la semaine</button></div>
+  ${menu().map((day,i)=>{const sum=day.flat().reduce((a,n)=>a.map((v,k)=>v+rmac(n)[k]),[0,0,0,0]);
+  return `<div class="card"><h3>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][i]}</h3><small><b>${line(sum)}</b><br>Objectif entraînement : ${T.train} kcal, P ${T.prot} g</small>
+  ${day.map((slot,s)=>`<div style="border-top:1px solid #01295f22;padding:8px 0"><b>${SLOTS[s]}</b>${slot.map((n,x)=>`<div class="row between"><span style="flex:1">${esc(n)}</span><button data-unmenu="${i},${s},${x}" aria-label="retirer ${esc(n)}">✕</button></div>`).join('')}
+  <select data-slot="${i},${s}" aria-label="ajouter une recette" style="width:100%"><option value="">+ ajouter une recette</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`).join('')}</div>`}).join('')}`;
+}
+function shopping(){
+  const count={},tot={};menu().flat(2).forEach(n=>count[n]=(count[n]||0)+1);
+  for(const n in S.extra)count[n]=Math.max(count[n]||0,S.extra[n]);
+  for(const n in count)if(allRec()[n])for(const[k,v]of Object.entries(allRec()[n][0]))tot[k]=(tot[k]||0)+v*count[n];
+  return Object.entries(tot).sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+}
+function vShop(){
+  return `<div class="card"><h3>Mes ajouts</h3><div class="row"><input id="sn" placeholder="Article (café, éponges…)" style="flex:2;min-width:150px"><input id="sq" placeholder="Quantité" style="flex:1;min-width:90px"><button class="p" data-act="addshop">Ajouter</button></div>
+  ${S.shop.map(x=>`<div class="ex row"><label class="row" style="flex:1;flex-wrap:nowrap"><input type="checkbox" data-shopcheck="${x.id}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label><b>${esc(x.q)}</b><button data-delshop="${x.id}" aria-label="retirer ${esc(x.t)}">✕</button></div>`).join('')}</div>`+`<div class="card"><h3>Recettes et menu</h3><p><small>Recettes du menu de la semaine, plus celles ajoutées avec « + Courses ».</small></p>${shopping().map(([k,v])=>`<label class="ex"><input type="checkbox" data-check="${esc(k)}" ${S.checked[k]?'checked':''}><span style="flex:1">${iname(k)}</span><b>${qty(k,v)}</b></label>`).join('')||'<p>Ajoute des recettes au menu.</p>'}<div class="row" style="margin-top:10px"><button data-act="uncheck">Tout décocher</button></div></div>`;
+}
+function vNut(){
+  return `<div class="row" style="margin-bottom:10px">${[['eau','Eau & plan'],['recettes','Recettes'],['menu','Menu'],['courses','Courses']].map(([k,n])=>`<button data-sub="${k}" class="${nsub===k?'on':''}">${n}</button>`).join('')}</div>`+{eau:vEau,recettes:vRec,menu:vMenu,courses:vShop}[nsub]();
+}
+/* redessine la nutrition sans perdre le formulaire de recette */
+function redraw(fn){const v={};['rn','rp','isel','in','iq','iu','mk','mp','mg','ml'].forEach(i=>{if($('#'+i))v[i]=$('#'+i).value});const rc=$('#rc')?.checked;
+  keep(fn);for(const i in v)if($('#'+i))$('#'+i).value=v[i];if(rc===false&&$('#rc'))$('#rc').checked=false;if($('#newfood'))$('#newfood').hidden=$('#isel').value!=='__new'}
+function saveFood(){
+  const name=$('#in').value.trim().replace(/\s+/g,' ').replace(' (ml)','');
+  if(!name){info('Donne un nom à l’aliment.');return null}
+  const low=name.toLowerCase(),known=Object.keys(allIng()).find(k=>k.toLowerCase().replace(' (ml)','')===low);
+  if(known&&!S.ing[known])return known;
+  const key=known||name+($('#iu').value==='ml'?' (ml)':''),vals=['mk','mp','mg','ml'].map(i=>$('#'+i).value);
+  if(key in Object.prototype){info('Ce nom n’est pas utilisable.');return null}
+  S.ing[key]=vals.map((v,i)=>v===''?(S.ing[key]?.[i]||0):Math.max(0,+v||0));
+  ['in','mk','mp','mg','ml'].forEach(i=>$('#'+i).value='');save();return key;
+}
+function nutClick(d){
+  if(d.tomenu){const b=document.querySelector(`[data-rec="${CSS.escape(d.tomenu)}"]`),j=+b.querySelector('.rd').value,s=+b.querySelector('.rs').value;
+    menu()[j][s].push(d.tomenu);save();info(`« ${d.tomenu} » ajoutée : ${DAYS[j]}, ${SLOTS[s].toLowerCase()}.`)}
+  else if(d.extra)redraw(()=>S.extra[d.extra]=(S.extra[d.extra]||0)+1);
+  else if(d.unextra)redraw(()=>delete S.extra[d.unextra]);
+  else if(d.unmenu){const[i,s,x]=pair(d.unmenu);keep(()=>menu()[i][s].splice(x,1))}
+  else if(d.delni)redraw(()=>newIng.splice(+d.delni,1));
+  else if(d.delrec)ask(`Supprimer la recette « ${d.delrec} » ?`).then(ok=>ok&&redraw(()=>{const n=d.delrec;delete S.recipes[n];delete S.extra[n];S.menu=menu().map(j=>j.map(s=>s.filter(x=>x!==n)))}));
+  else if(d.act==='adding'){const q=+$('#iq').value;let key=$('#isel').value;
+    if(!key||!(q>0))return info('Indique un aliment et une quantité.'),true;
+    if(key==='__new'&&!(key=saveFood()))return true;
+    newIng.push([key,q]);$('#isel').value=$('#iq').value='';redraw(()=>{})}
+  else if(d.act==='saverec'){const n=$('#rn').value.trim().replace(/\s+/g,' ');
+    if(!n||!newIng.length)return info('Il faut un nom et au moins un aliment (bouton « + Ajouter l’aliment »).'),true;
+    if(Object.hasOwn(allRec(),n)||n in Object.prototype)return info('Ce nom est déjà pris.'),true;
+    const ings={};newIng.forEach(([k,q])=>ings[k]=(ings[k]||0)+q);S.recipes[n]=[ings,$('#rp').value.trim()];if($('#rc').checked)S.extra[n]=1;
+    newIng=[];rq='';save();render();info('Recette enregistrée.')}
+  else if(d.act==='preset')ask('Remplacer la semaine par le menu proposé ?').then(ok=>ok&&keep(()=>S.menu=null));
+  else if(d.act==='emptymenu')ask('Vider toute la semaine ?').then(ok=>ok&&keep(()=>S.menu=DAYS.map(()=>SLOTS.map(()=>[]))));
+  else if(d.act==='uncheck')keep(()=>{S.checked={};S.shop.forEach(x=>x.done=false)});
+  else if(d.act==='addshop'){const t=$('#sn').value.trim(),q=$('#sq').value.trim();if(t){keep(()=>S.shop.push({id:Date.now(),t,q}));$('#sn').focus()}}
+  else if(d.delshop)keep(()=>S.shop=S.shop.filter(x=>x.id!=d.delshop));
+  else if(d.act==='savefood'){const k=saveFood();if(k){redraw(()=>{});$('#isel').value=k;$('#newfood').hidden=true;info(`« ${k.replace(' (ml)','')} » enregistré dans tes aliments.`)}}
+  else if(d.delfood){const k=d.delfood;if(Object.values(S.recipes).some(r=>k in r[0])||newIng.some(x=>x[0]===k))info('Cet aliment est utilisé dans une recette : retire d’abord la recette.');else ask(`Supprimer « ${k.replace(' (ml)','')} » de tes aliments ?`).then(ok=>ok&&redraw(()=>delete S.ing[k]))}
+  else return false;
+  return true;
+}
+function nutChange(t,d){
+  if(t.id==='isel'){$('#newfood').hidden=t.value!=='__new'}
+  else if(d.slot){if(t.value){const[i,s]=pair(d.slot);keep(()=>menu()[i][s].push(t.value))}}
+  else if(d.eq){if(+t.value>0)keep(()=>eq[d.eq]=+t.value)}
+  else if(d.shopcheck){S.shop.find(x=>x.id==d.shopcheck).done=t.checked;save()}
+  else if(d.check){S.checked[d.check]=t.checked;save()}
+  else return false;
+  return true;
+}
+function vSet(){
+  const s=S.set,f=(k,l)=>`<label style="display:block;margin-bottom:8px">${l}<input type="number" data-set="${k}" value="${s[k]}"></label>`;
+  return `<h2>Réglages</h2><div class="card">${f('weight','Poids (kg)')}${f('height','Taille (cm)')}${f('age','Âge')}${f('water','Objectif eau (ml)')}
+  <label class="ex"><input type="checkbox" data-set="knee" ${s.knee?'checked':''}><span>Mode genoux protégés</span></label>
+  <label class="ex"><input type="checkbox" data-set="sound" ${s.sound?'checked':''}><span>Bip de fin de repos</span></label></div>
+  <div class="card"><h3>Sauvegarde</h3><p>Tes données restent dans ce navigateur, sur cet appareil. Exporte-les régulièrement, et pour passer du Mac à l’iPhone.</p><div class="row" style="margin-top:8px"><button class="p" data-act="export">Exporter</button><label class="btn">Importer<input type="file" id="imp" accept=".json" hidden></label></div></div>`;
+}
+function render(){
+  $('#app').innerHTML={home:vHome,live:vLive,hist:vHist,nut:vNut,set:vSet}[view]();
+  if(saveFail)$('#app').insertAdjacentHTML('afterbegin','<div class="card cr">Sauvegarde impossible ici (aperçu ou navigation privée) : ouvre le site publié pour garder tes données.</div>');
+  $('#nav').innerHTML=[['home','Séances'],['live',S.active?'● En cours':'En cours'],['hist','Historique'],['nut','Nutrition'],['set','Réglages']].map(([k,n])=>`<button data-go="${k}" class="${view===k?'on':''}">${n}</button>`).join('');
+}
+const keep=fn=>{const y=scrollY,n=$('#sname')?.value,f=$('#free')?.value;fn();save();render();if(n&&$('#sname'))$('#sname').value=n;if(f&&$('#free'))$('#free').value=f;scrollTo(0,y)};
+const pair=s=>s.split(',').map(Number);
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){view=d.go;render();scrollTo(0,0)}
+  else if(d.cat)keep(()=>{cat=d.cat;q=''});
+  else if(d.hsub)keep(()=>hsub=d.hsub);
+  else if(d.sub)keep(()=>nsub=d.sub);
+  
+  else if(d.tpl)keep(()=>{const t=TPL.concat(S.favs).find(t=>t.n===d.tpl),had=S.draft;loadTpl(t.ex);S.draft=had.concat(S.draft.filter(x=>!had.some(h=>h.n===x.n)))}),$('#draft').scrollIntoView({behavior:'smooth'});
+  else if(d.delfav){ask('Supprimer ce favori ?').then(ok=>ok&&keep(()=>S.favs=S.favs.filter(f=>f.id!=d.delfav)))}
+  else if(d.rm)keep(()=>S.draft.splice(+d.rm,1));
+    else if(d.done)keep(()=>{const[i,j]=pair(d.done),e=S.active.ex[i],s=e.sets[j];s.done=!s.done;initAudio();if(s.done&&e.r)rest={end:Date.now()+e.r*1000,label:'Repos'};if(rest?.set===s)rest=null});
+  else if(d.timer){initAudio();const[i,j]=pair(d.timer),e=S.active.ex[i];rest={end:Date.now()+e.sets[j].v*1000,label:e.n,set:e.sets[j]};render()}
+  else if(d.add)keep(()=>{const s=S.active.ex[+d.add].sets,l=s[s.length-1];s.push({v:l.v,kg:l.kg,done:false})});
+  else if(d.water)keep(()=>S.water[dkey()]=Math.max(0,(S.water[dkey()]||0)+ +d.water));
+  else if(d.redo){S.draft=S.history.find(h=>h.id==d.redo).ex.map(e=>({n:e.n,t:e.t,r:e.r,s:e.sets.length,v:+e.sets[0].v,kg:e.sets[e.sets.length-1].kg}));view='home';keep(()=>{});$('#draft').scrollIntoView()}
+  else if(d.delh){ask('Supprimer définitivement cette séance ?').then(ok=>ok&&keep(()=>S.history=S.history.filter(h=>h.id!=d.delh)))}
+  else if(nutClick(d))return;
+  else switch(d.act){
+    case'parse':{const t=$('#free').value;$('#free').value='';keep(()=>parseLines(t));break}
+    case'start':start();break;
+    case'clear':keep(()=>S.draft=[]);break;
+    case'fav':{if(!S.draft.length)return;const c=cat,l=structuredClone(S.draft);Promise.resolve($('#sname').value.trim()||ask('Nom du favori ?',true)).then(n=>n&&keep(()=>S.favs.push({id:Date.now(),n,cat:c,ex:l})));break}
+    case'pause':keep(()=>{const a=S.active;if(a.pauseAt){a.paused+=Date.now()-a.pauseAt;a.pauseAt=null;if(rest?.left!=null){rest.end=Date.now()+rest.left;rest.left=null}}else{a.pauseAt=Date.now();if(rest)rest.left=rest.end-Date.now()}});break;
+    case'finish':finish();break;
+    case'abort':ask('Abandonner sans enregistrer ?').then(ok=>{if(ok){S.active=null;rest=null;view='home';save();render()}});break;
+    case'plus':if(rest){rest.end+=15000;if(rest.left!=null)rest.left+=15000;tick()}break;
+    case'skip':rest=null;render();break;
+    case'wcustom':ask('Quantité en ml ?',true).then(v=>{const n=parseInt(v);if(n>0)keep(()=>S.water[dkey()]=(S.water[dkey()]||0)+n)});break;
+    case'weigh':{const kg=parseFloat($('#kg').value.replace(',','.'));if(kg>30&&kg<200)keep(()=>{S.weights.push({d:new Date().toLocaleDateString('fr-FR'),kg});S.set.weight=kg});break}
+    case'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='entrainement-'+dkey()+'.json';a.click();URL.revokeObjectURL(a.href);break}
+  }
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,d=t.dataset;
+  if(nutChange(t,d))return;
+  if(d.evo){keep(()=>evo=t.value);return}
+  if(d.pick)keep(()=>t.checked?addToDraft(d.pick):S.draft=S.draft.filter(x=>x.n!==d.pick));
+  else if(d.d){if(d.f==='kg'){S.draft[+d.d].kg=t.value.replace(',','.').trim();save();return}S.draft[+d.d][d.f]=Math.max(d.f==='r'?0:1,+t.value||(d.f==='r'?0:1));save()}
+  else if(d.allrest){if(t.value!=='')keep(()=>S.draft.forEach(x=>x.r=+t.value))}
+  else if(d.lr){S.active.ex[+d.lr].r=+t.value;save()}
+  else if(d.l){const[i,j]=pair(d.l);S.active.ex[i].sets[j][d.f]=d.f==='kg'?t.value.replace(',','.'):+t.value;save()}
+  else if(d.set){S.set[d.set]=t.type==='checkbox'?t.checked:(+t.value>0?+t.value:S.set[d.set]);if(d.set==='knee'&&t.checked)S.draft=S.draft.filter(x=>!find(x.n)?.k);save()}
+  else if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{const o=JSON.parse(x);if(!Array.isArray(o.history))throw 0;ask('Remplacer les données actuelles par ce fichier ?').then(ok=>{if(ok){S=Object.assign(structuredClone(DEF),o);save();render()}})}).catch(()=>info('Fichier non valide.'));
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='q'){q=t.value;$('#exlist').innerHTML=exList()}
+  else if(t.id==='rq'){rq=t.value;$('#rlist').innerHTML=recList()}
+  else if(t.dataset.l){const[i,j]=pair(t.dataset.l);S.active.ex[i].sets[j][t.dataset.f]=t.value;save()}
+});
+function tick(){
+  if(S.active&&$('#chrono'))$('#chrono').textContent=fmt(elapsed());
+  if(rest){
+    const left=Math.ceil((rest.left!=null?rest.left:rest.end-Date.now())/1000),box=$('#rest');
+    if(left<=0){const done=rest.set;rest=null;beep();if(done&&S.active)keep(()=>{const e=S.active.ex.find(x=>x.sets.includes(done));if(!e)return;done.done=true;if(e.r)rest={end:Date.now()+e.r*1000,label:'Repos'}});else if(box)box.hidden=true}
+    else if(box){box.hidden=false;$('#restlbl').textContent=rest.label;$('#resttime').textContent=fmt(left)}
+  }
+}
+setInterval(tick,250);
+/* ---------- Glisser-déposer (souris et tactile) ---------- */
+const listOf=n=>n==='live'?S.active.ex:S.draft;
+function move(name,from,to){const l=listOf(name);if(to<0||to>=l.length||from===to)return;l.splice(to,0,l.splice(from,1)[0])}
+document.addEventListener('pointerdown',ev=>{
+  const hd=ev.target.closest('.handle');if(!hd)return;ev.preventDefault();
+  const el=hd.closest('[data-i]'),list=el.parentElement,from=+el.dataset.i;el.classList.add('dragging');
+  let y=ev.clientY;
+  const place=()=>{const next=[...list.children].find(c=>c!==el&&y<c.getBoundingClientRect().top+c.offsetHeight/2);
+    if(next!==el.nextElementSibling)list.insertBefore(el,next||null)};
+  const scroller=setInterval(()=>{if(y<80){scrollBy(0,-12);place()}else if(y>innerHeight-130){scrollBy(0,12);place()}},30);
+  const onMove=e=>{y=e.clientY;place()};
+  const end=()=>{clearInterval(scroller);removeEventListener('pointermove',onMove);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    const to=[...list.children].indexOf(el);keep(()=>move(list.dataset.list,from,to))};
+  addEventListener('pointermove',onMove);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Enter'&&/^s[nq]$/.test(ev.target.id)){ev.preventDefault();nutClick({act:'addshop'});return}
+  const hd=ev.target.closest?.('.handle');if(!hd||!/^Arrow(Up|Down)$/.test(ev.key))return;ev.preventDefault();
+  const el=hd.closest('[data-i]'),name=el.parentElement.dataset.list,from=+el.dataset.i,to=from+(ev.key==='ArrowUp'?-1:1);
+  keep(()=>move(name,from,to));document.querySelector(`[data-list="${name}"] [data-i="${to}"] .handle`)?.focus();
+});
+render();wake();
+</script>
+</body>
+</html>
